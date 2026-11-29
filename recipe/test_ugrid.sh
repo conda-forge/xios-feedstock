@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
-# Regression test for patches/0002-mesh-hash-signed-conversion.patch: run
-# upstream's own UGRID test (a cube-sphere mesh, longitudes in [-180, 180]) with
-# its node and edge fields switched on. Without the patch this segfaults on
-# aarch64 in CMesh::createMeshEpsilon; with it, it writes all three meshes.
+# Regression test for patches/0002-mesh-hash-signed-conversion.patch and
+# 0004-empty-vector-data.patch: run upstream's own UGRID test (a cube-sphere
+# mesh, longitudes in [-180, 180]) with its node and edge fields switched on.
+# Without 0002 this segfaults on aarch64 in CMesh::createMeshEpsilon; without
+# 0004 it segfaults on osx (clang) in CONetCDF4::addVariable, even cells only.
 cp inputs/ugrid_test/iodef.xml iodef-cells.xml
 sed -e 's/field_ref="field_node" enabled="false"/field_ref="field_node" enabled="true"/' \
     -e 's/field_ref="field_edge" enabled="false"/field_ref="field_edge" enabled="true"/' \

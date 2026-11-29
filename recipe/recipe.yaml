@@ -43,9 +43,11 @@ source:
     # unsigned long. Backported from upstream XIOS2 commit 8b6a14f (MR !51),
     # without that commit's longitude-fold change, which 0002 makes redundant.
     - patches/0003-mesh-bcast-unsigned-long.patch
+    # &v[0] on an empty vector is UB that clang -O2 (osx) turns into a segfault at the first UGRID write; use v.data().
+    - patches/0004-empty-vector-data.patch
 
 build:
-  number: 4
+  number: 5
   # MPI-variant build string, per conda-forge convention for MPI-linked packages.
   string: mpi_${{ mpi }}_${{ hash }}_${{ build_number }}
   # mpich/openmpi are not built for win-64 on conda-forge, and the FCM build
@@ -98,23 +100,18 @@ tests:
     files:
       recipe:
         - test_xios.sh
-  # Linux only: on macOS (osx-64 and osx-arm64 alike) upstream's test_ugrid
-  # segfaults even with its own cell-only config, so that is a separate problem
-  # with running XIOS on macOS, not the mesh-hash bug this test guards.
-  - if: linux
-    then:
-      script:
-        - bash test_ugrid.sh
-      requirements:
-        run:
-          - ${{ compiler('fortran') }}
-          - ${{ compiler('cxx') }}
-      files:
-        recipe:
-          - test_ugrid.sh
-        source:
-          - src/test/test_ugrid.f90
-          - inputs/ugrid_test/iodef.xml
+  - script:
+      - bash test_ugrid.sh
+    requirements:
+      run:
+        - ${{ compiler('fortran') }}
+        - ${{ compiler('cxx') }}
+    files:
+      recipe:
+        - test_ugrid.sh
+      source:
+        - src/test/test_ugrid.f90
+        - inputs/ugrid_test/iodef.xml
 
 about:
   # The old Trac forge at forge.ipsl.jussieu.fr is gone (it no longer answers at
